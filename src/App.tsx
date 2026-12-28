@@ -456,6 +456,7 @@ export default function App() {
         onOpenFilterModal={() => setIsFilterModalOpen(true)}
         onOpenAiGenerator={() => setIsAiGeneratorOpen(true)}
         onOpenAccountModal={() => setIsAccountModalOpen(true)}
+        onOpenSettings={() => setIsSettingsOpen(true)}
         settings={settings}
         activeFilterCount={activeFilterCount}
       />

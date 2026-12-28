@@ -10,6 +10,7 @@ import {
   ShieldCheck,
   Cloud,
   Sparkles,
+  Settings,
 } from 'lucide-react';
 import { AppSettings } from '../types';
 
@@ -23,6 +24,7 @@ interface TopBarProps {
   onOpenFilterModal: () => void;
   onOpenAiGenerator: () => void;
   onOpenAccountModal: () => void;
+  onOpenSettings: () => void;
   settings: AppSettings;
   activeFilterCount: number;
 }
@@ -37,6 +39,7 @@ export const TopBar: React.FC<TopBarProps> = ({
   onOpenFilterModal,
   onOpenAiGenerator,
   onOpenAccountModal,
+  onOpenSettings,
   settings,
   activeFilterCount,
 }) => {
@@ -114,6 +117,16 @@ export const TopBar: React.FC<TopBarProps> = ({
           {activeFilterCount > 0 && (
             <span className="absolute top-0 right-0 w-2 h-2 rounded-full bg-amber-500 ring-2 ring-[#25221d]" />
           )}
+        </button>
+
+        {/* Settings Wheel Button */}
+        <button
+          onClick={onOpenSettings}
+          className="group p-1.5 rounded-full hover:bg-white/10 text-neutral-300 hover:text-amber-400 transition shrink-0"
+          title="Settings"
+          aria-label="Open settings"
+        >
+          <Settings className="w-5 h-5 group-hover:rotate-45 transition-transform duration-300" />
         </button>
 
         {/* Profile Avatar Button */}

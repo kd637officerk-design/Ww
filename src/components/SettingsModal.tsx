@@ -16,6 +16,8 @@ import {
   Check,
   RefreshCw,
   Trash2,
+  Search,
+  X,
 } from 'lucide-react';
 import { AppSettings, WallpaperConfig } from '../types';
 import { PRESET_WALLPAPERS, storage } from '../services/storage';
@@ -42,8 +44,33 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   const [isSyncing, setIsSyncing] = useState(false);
   const [exportNotice, setExportNotice] = useState<string | null>(null);
   const [confirmClearAll, setConfirmClearAll] = useState(false);
+  const [settingsQuery, setSettingsQuery] = useState('');
 
   if (!isOpen) return null;
+
+  const sq = settingsQuery.trim().toLowerCase();
+  const matchesSection = (...terms: string[]) => {
+    if (!sq) return true;
+    return terms.some((t) => t.toLowerCase().includes(sq));
+  };
+
+  const showDisplay = matchesSection('display options', 'add new items to bottom', 'move checked items', 'link previews', 'theme', 'dark mode', 'amoled', 'light');
+  const showWallpaper = matchesSection('background', 'wallpaper', '4k', 'gif', 'blur', 'dimming', 'ai generator');
+  const showNoteCreation = matchesSection('note creation', 'create text notes by default');
+  const showSharing = matchesSection('sharing', 'enable sharing');
+  const showStickyNotes = matchesSection('sticky notes', 'account', 'email', 'export data', 'restore', 'backup');
+  const showCloudSync = matchesSection('cross-platform', 'cloud', 'synchronization', 'sync key', 'backup', 'restore');
+  const showNotebooks = matchesSection('notebooks', 'wi-fi', 'wifi', 'sync all page content', 'default section');
+  const showGeneral = matchesSection('general settings', 'onenote', 'floatie', 'ad blocker', 'tracker', 'about', 'trust center', 'clear all', 'eliminate', 'delete');
+  const hasAnySettingsMatch =
+    showDisplay ||
+    showWallpaper ||
+    showNoteCreation ||
+    showSharing ||
+    showStickyNotes ||
+    showCloudSync ||
+    showNotebooks ||
+    showGeneral;
 
   const updateDisplay = (key: keyof AppSettings['displayOptions'], val: any) => {
     onUpdateSettings({
@@ -144,19 +171,56 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 flex flex-col bg-[#141210] text-[#e3e1df] overflow-y-auto">
       {/* Header matching Screenshot_20261110-180042_7d4db370.png */}
-      <div className="sticky top-0 z-20 flex items-center gap-4 px-4 py-4 bg-[#1a1714] border-b border-[#2d2720] shadow-md">
-        <button
-          onClick={onClose}
-          className="p-1.5 rounded-full hover:bg-white/10 text-neutral-300 hover:text-white transition"
-          aria-label="Back"
-        >
-          <ArrowLeft className="w-6 h-6" />
-        </button>
-        <h2 className="text-xl font-bold text-white tracking-tight">Settings</h2>
+      <div className="sticky top-0 z-20 px-4 py-3 bg-[#1a1714] border-b border-[#2d2720] shadow-md space-y-3">
+        <div className="flex items-center gap-4">
+          <button
+            onClick={onClose}
+            className="p-1.5 rounded-full hover:bg-white/10 text-neutral-300 hover:text-white transition"
+            aria-label="Back"
+          >
+            <ArrowLeft className="w-6 h-6" />
+          </button>
+          <h2 className="text-xl font-bold text-white tracking-tight">Settings</h2>
+        </div>
+
+        {/* Settings Search Bar */}
+        <div className="max-w-2xl mx-auto flex items-center gap-2 bg-black/50 border border-[#3b332b] focus-within:border-amber-500/60 rounded-full px-3.5 py-2 transition">
+          <Search className="w-4 h-4 text-neutral-400 shrink-0" />
+          <input
+            type="text"
+            value={settingsQuery}
+            onChange={(e) => setSettingsQuery(e.target.value)}
+            placeholder="Search settings & features (e.g. wallpaper, cloud, theme, ad blocker)..."
+            className="w-full bg-transparent text-xs sm:text-sm text-white placeholder-neutral-500 focus:outline-none"
+          />
+          {settingsQuery && (
+            <button
+              onClick={() => setSettingsQuery('')}
+              className="p-0.5 rounded-full hover:bg-white/10 text-neutral-400 hover:text-white"
+              aria-label="Clear settings search"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          )}
+        </div>
       </div>
 
       <div className="flex-1 max-w-2xl w-full mx-auto p-4 sm:p-6 space-y-8 pb-16">
+        {!hasAnySettingsMatch && (
+          <div className="py-16 text-center text-neutral-500 space-y-2">
+            <Search className="w-10 h-10 mx-auto text-neutral-600 stroke-1" />
+            <p className="text-sm text-neutral-300 font-medium">No matching settings found</p>
+            <button
+              onClick={() => setSettingsQuery('')}
+              className="text-xs text-amber-400 hover:underline"
+            >
+              Clear search
+            </button>
+          </div>
+        )}
+
         {/* ================= Display options ================= */}
+        {showDisplay && (
         <section className="space-y-4">
           <h3 className="text-xl font-bold text-white tracking-tight">Display options</h3>
 
@@ -222,8 +286,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             </select>
           </div>
         </section>
+        )}
 
         {/* ================= Custom Wallpapers & 4K / GIFs ================= */}
+        {showWallpaper && (
         <section className="space-y-4 pt-2 border-t border-white/10">
           <div className="flex items-center justify-between">
             <div>
@@ -348,8 +414,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             )}
           </div>
         </section>
+        )}
 
         {/* ================= Note creation ================= */}
+        {showNoteCreation && (
         <section className="space-y-2 pt-2 border-t border-white/10">
           <h3 className="text-xl font-bold text-white tracking-tight">Note creation</h3>
 
@@ -376,8 +444,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             </label>
           </div>
         </section>
+        )}
 
         {/* ================= Sharing ================= */}
+        {showSharing && (
         <section className="space-y-2 pt-2 border-t border-white/10">
           <h3 className="text-xl font-bold text-white tracking-tight">Sharing</h3>
 
@@ -399,8 +469,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             </label>
           </div>
         </section>
+        )}
 
         {/* ================= Sticky Notes & Account ================= */}
+        {showStickyNotes && (
         <section className="space-y-4 pt-2 border-t border-white/10">
           <h3 className="text-lg font-bold text-purple-400 tracking-tight">Sticky Notes</h3>
 
@@ -446,8 +518,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             </div>
           </div>
         </section>
+        )}
 
         {/* ================= Cross-Platform Cloud Synchronization ================= */}
+        {showCloudSync && (
         <section className="space-y-4 pt-2 border-t border-white/10">
           <div>
             <h3 className="text-lg font-bold text-amber-400 tracking-tight flex items-center gap-2">
@@ -524,8 +598,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             )}
           </div>
         </section>
+        )}
 
         {/* ================= Notebooks Settings ================= */}
+        {showNotebooks && (
         <section className="space-y-4 pt-2 border-t border-white/10">
           <h3 className="text-lg font-bold text-purple-400 tracking-tight">Notebooks</h3>
 
@@ -593,8 +669,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             </span>
           </div>
         </section>
+        )}
 
         {/* ================= General Settings ================= */}
+        {showGeneral && (
         <section className="space-y-4 pt-2 border-t border-white/10">
           <h3 className="text-lg font-bold text-purple-400 tracking-tight">General Settings</h3>
 
@@ -707,6 +785,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             </div>
           </div>
         </section>
+        )}
       </div>
     </div>
   );

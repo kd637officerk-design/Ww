@@ -3,7 +3,7 @@ import { Note, Notebook, AppSettings, VideoEditorParams, MediaItem } from './typ
 import { storage, DEFAULT_SETTINGS } from './services/storage';
 import { BackgroundWallpaper } from './components/BackgroundWallpaper';
 import { NavigationDrawer } from './components/NavigationDrawer';
-import { TopBar } from './components/TopBar';
+import { TopBar, QuickFeatureAction } from './components/TopBar';
 import { TabsHeader } from './components/TabsHeader';
 import { NoteCard } from './components/NoteCard';
 import { NotebookListView } from './components/NotebookListView';
@@ -149,7 +149,11 @@ export default function App() {
         const matchTitle = n.title.toLowerCase().includes(q);
         const matchContent = n.content.toLowerCase().includes(q);
         const matchTags = n.tags.some((t) => t.toLowerCase().includes(q));
-        if (!matchTitle && !matchContent && !matchTags) return false;
+        const matchChecklist = (n.checklist || []).some((c) => c.text.toLowerCase().includes(q));
+        const matchMedia = n.media.some((m) => (m.name || '').toLowerCase().includes(q));
+        if (!matchTitle && !matchContent && !matchTags && !matchChecklist && !matchMedia) {
+          return false;
+        }
       }
 
       // Advanced filters modal
@@ -440,6 +444,98 @@ export default function App() {
     (filters.hasChecklists ? 1 : 0) +
     (filters.tag ? 1 : 0);
 
+  const quickFeatures: QuickFeatureAction[] = useMemo(
+    () => [
+      {
+        id: 'ai-4k',
+        label: 'AI 4K Image Generator',
+        description: 'Create 4K, 2K, or 1K artwork for notes and wallpapers',
+        keywords: ['ai', 'image', '4k', 'photo', 'art', 'generate', 'picture'],
+        icon: 'ai',
+        onTrigger: () => setIsAiGeneratorOpen(true),
+      },
+      {
+        id: 'video-studio',
+        label: 'Video Studio & Editor',
+        description: 'Trim, filter, add music, text overlays, and adjust speed',
+        keywords: ['video', 'edit', 'editor', 'trim', 'crop', 'filter', 'music', 'studio'],
+        icon: 'video',
+        onTrigger: () => handleOpenVideoEditor(videoEditorUrl, videoEditorName),
+      },
+      {
+        id: 'wallpapers',
+        label: 'Wallpapers, GIFs & Dark Mode',
+        description: 'Customize 4K or GIF backgrounds, blur, dimming, and themes',
+        keywords: ['wallpaper', 'background', 'gif', 'theme', 'dark', 'amoled', 'customize'],
+        icon: 'wallpaper',
+        onTrigger: () => setIsSettingsOpen(true),
+      },
+      {
+        id: 'voice-memo',
+        label: 'Voice Memo & Transcription',
+        description: 'Record audio notes with live speech-to-text',
+        keywords: ['voice', 'audio', 'mic', 'record', 'memo', 'transcribe'],
+        icon: 'voice',
+        onTrigger: () => setIsVoiceRecorderOpen(true),
+      },
+      {
+        id: 'drawing-pad',
+        label: 'Doodle & Sketch Pad',
+        description: 'Draw and attach freehand sketches to your diary',
+        keywords: ['draw', 'drawing', 'sketch', 'doodle', 'paint', 'brush'],
+        icon: 'draw',
+        onTrigger: () => setIsDrawingModalOpen(true),
+      },
+      {
+        id: 'likes-view',
+        label: 'Likes & Favorites',
+        description: 'View all liked notes, photos, and videos',
+        keywords: ['likes', 'liked', 'favorites', 'heart', 'starred'],
+        icon: 'likes',
+        onTrigger: () => {
+          setActiveView('likes');
+          setActiveTab('recent');
+        },
+      },
+      {
+        id: 'cloud-sync',
+        label: 'Google Account & Cloud Sync',
+        description: 'Cross-device backup, restore, and sync passcode',
+        keywords: ['cloud', 'sync', 'google', 'account', 'backup', 'restore', 'export'],
+        icon: 'cloud',
+        onTrigger: () => setIsAccountModalOpen(true),
+      },
+      {
+        id: 'settings',
+        label: 'Settings & Ad Blocker',
+        description: 'Display options, OneNote floatie, ad blocker, and data controls',
+        keywords: ['settings', 'gear', 'wheel', 'preferences', 'ad', 'block', 'floatie', 'clear'],
+        icon: 'settings',
+        onTrigger: () => setIsSettingsOpen(true),
+      },
+      {
+        id: 'new-note',
+        label: 'New Note / Checklist',
+        description: 'Create a new text note, checklist, photo, or video entry',
+        keywords: ['new', 'note', 'create', 'add', 'checklist', 'diary', 'journal'],
+        icon: 'note',
+        onTrigger: () => {
+          setEditingNote(null);
+          setIsNoteEditorOpen(true);
+        },
+      },
+      {
+        id: 'notebooks',
+        label: 'Notebooks & Sections',
+        description: 'Browse or create organized notebooks',
+        keywords: ['notebook', 'notebooks', 'sections', 'folder'],
+        icon: 'notebook',
+        onTrigger: () => setActiveTab('notebooks'),
+      },
+    ],
+    [videoEditorUrl, videoEditorName]
+  );
+
   return (
     <div className="min-h-screen text-[#e6e2de] relative flex flex-col font-sans select-none">
       {/* Background Wallpaper Engine (supports 4K photos, animated GIFs, AMOLED) */}
@@ -459,6 +555,7 @@ export default function App() {
         onOpenSettings={() => setIsSettingsOpen(true)}
         settings={settings}
         activeFilterCount={activeFilterCount}
+        quickFeatures={quickFeatures}
       />
 
       {/* Dual Navigation Tabs: [ Recent Pages ] | [ Notebook List ] */}
@@ -524,6 +621,7 @@ export default function App() {
             }}
             onAddNotebook={handleAddNotebook}
             onAddSection={handleAddSection}
+            searchQuery={searchQuery}
           />
         ) : (
           /* Recent Pages / Notes View matching Screenshot_20261110-175936_b64c286f.png */

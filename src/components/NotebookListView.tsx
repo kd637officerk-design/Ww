@@ -19,6 +19,7 @@ interface NotebookListViewProps {
   onSelectNotebook: (id: string | null) => void;
   onAddNotebook: (name: string, color?: string) => void;
   onAddSection: (notebookId: string, sectionName: string) => void;
+  searchQuery?: string;
 }
 
 export const NotebookListView: React.FC<NotebookListViewProps> = ({
@@ -28,6 +29,7 @@ export const NotebookListView: React.FC<NotebookListViewProps> = ({
   onSelectNotebook,
   onAddNotebook,
   onAddSection,
+  searchQuery = '',
 }) => {
   const [showAddModal, setShowAddModal] = useState(false);
   const [newNotebookName, setNewNotebookName] = useState('');
@@ -36,8 +38,17 @@ export const NotebookListView: React.FC<NotebookListViewProps> = ({
   const [newSectionName, setNewSectionName] = useState('');
   const [addingSectionForId, setAddingSectionForId] = useState<string | null>(null);
 
-  const activeNotebooks = notebooks.filter((nb) => !nb.isClosed);
-  const closedNotebooks = notebooks.filter((nb) => nb.isClosed);
+  const q = searchQuery.trim().toLowerCase();
+  const matchesSearch = (nb: Notebook) => {
+    if (!q) return true;
+    return (
+      nb.name.toLowerCase().includes(q) ||
+      (nb.sections || []).some((s) => s.name.toLowerCase().includes(q))
+    );
+  };
+
+  const activeNotebooks = notebooks.filter((nb) => !nb.isClosed && matchesSearch(nb));
+  const closedNotebooks = notebooks.filter((nb) => nb.isClosed && matchesSearch(nb));
 
   const handleCreateNotebook = (e: React.FormEvent) => {
     e.preventDefault();

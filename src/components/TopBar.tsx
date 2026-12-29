@@ -20,6 +20,7 @@ import {
   ArrowRight,
 } from 'lucide-react';
 import { AppSettings } from '../types';
+import { PWAInstallButton } from './PWAInstallButton';
 
 export interface QuickFeatureAction {
   id: string;
@@ -198,6 +199,9 @@ export const TopBar: React.FC<TopBarProps> = ({
               <span className="absolute top-0 right-0 w-2 h-2 rounded-full bg-amber-500 ring-2 ring-[#25221d]" />
             )}
           </button>
+
+          {/* Install / Download App Button */}
+          <PWAInstallButton variant="icon" />
 
           {/* Settings Wheel Button */}
           <button

@@ -19,6 +19,7 @@ import { OneNoteFloatie } from './components/OneNoteFloatie';
 import { VoiceRecorderModal } from './components/VoiceRecorderModal';
 import { DrawingCanvasModal } from './components/DrawingCanvasModal';
 import { AccountModal } from './components/AccountModal';
+import { OfflineIndicator } from './components/PWAInstallButton';
 import { Sparkles, Heart, Plus, ShieldCheck, Check } from 'lucide-react';
 
 export default function App() {
@@ -829,6 +830,8 @@ export default function App() {
           alert(res.message);
         }}
       />
+
+      <OfflineIndicator />
     </div>
   );
 }

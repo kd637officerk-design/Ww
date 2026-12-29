@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { AppSettings, WallpaperConfig } from '../types';
 import { PRESET_WALLPAPERS, storage } from '../services/storage';
+import { PWAInstallButton } from './PWAInstallButton';
 
 interface SettingsModalProps {
   isOpen: boolean;
@@ -61,7 +62,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   const showStickyNotes = matchesSection('sticky notes', 'account', 'email', 'export data', 'restore', 'backup');
   const showCloudSync = matchesSection('cross-platform', 'cloud', 'synchronization', 'sync key', 'backup', 'restore');
   const showNotebooks = matchesSection('notebooks', 'wi-fi', 'wifi', 'sync all page content', 'default section');
-  const showGeneral = matchesSection('general settings', 'onenote', 'floatie', 'ad blocker', 'tracker', 'about', 'trust center', 'clear all', 'eliminate', 'delete');
+  const showGeneral = matchesSection('general settings', 'onenote', 'floatie', 'ad blocker', 'tracker', 'about', 'trust center', 'clear all', 'eliminate', 'delete', 'install', 'download', 'app', 'offline');
   const hasAnySettingsMatch =
     showDisplay ||
     showWallpaper ||
@@ -675,6 +676,19 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         {showGeneral && (
         <section className="space-y-4 pt-2 border-t border-white/10">
           <h3 className="text-lg font-bold text-purple-400 tracking-tight">General Settings</h3>
+
+          {/* Install / Download App */}
+          <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/25 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <span className="text-sm text-amber-300 font-semibold block">
+                Install / Download Diario App
+              </span>
+              <span className="text-xs text-neutral-400 block mt-0.5">
+                Install Diario to your phone or desktop home screen for instant offline access.
+              </span>
+            </div>
+            <PWAInstallButton variant="pill" />
+          </div>
 
           {/* OneNote floatie */}
           <div className="flex items-center justify-between py-1">

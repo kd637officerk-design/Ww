@@ -16,3 +16,9 @@ jobs:
       - run: npm install --legacy-peer-deps
       - run: npm run lint
       - run: npm run build
+      - name: Upload Build Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: diario-app-build
+          path: dist/
+          retention-days: 30
